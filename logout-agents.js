@@ -13,6 +13,7 @@ const CCM_USERNAME = process.env.CCM_USERNAME;
 // const CCM_ACCOUNT_ID = process.env.CCM_ACCOUNT_ID;
 const CCM_PASSWORD = process.env.CCM_PASSWORD;
 const BREVO_API_KEY = process.env.BREVO_API_KEY;
+const LOGOUT_EMAILS_ENABLED = String(process.env.LOGOUT_EMAILS_ENABLED || "").trim().toLowerCase() === "true";
 const ALERT_TO = process.env.ALERT_TO;
 const ALERT_CC = process.env.ALERT_CC || "";
 const TIMEZONE = process.env.TIMEZONE || "America/Chicago";
@@ -70,6 +71,11 @@ function shouldRunNow(config) {
 }
 
 async function sendEmail({ subject, html, text }) {
+  if (!LOGOUT_EMAILS_ENABLED) {
+    console.log("Logout email disabled. Skipped:", subject);
+    return;
+  }
+
   if (!BREVO_API_KEY || !ALERT_TO) {
     console.log("Email skipped. Missing BREVO_API_KEY or ALERT_TO.");
     return;
